@@ -140,6 +140,9 @@ jobs:
       - name: OpenAPI schema validation and drift check
         run: make schema-check SCHEMA_OUTPUT=schema-ci.yaml
 
+      - name: Validate test collection before coverage reporting
+        run: python -m pytest --collect-only --no-cov -q
+
       - name: Test suite on PostgreSQL with coverage gate
         run: make coverage-postgres
 
