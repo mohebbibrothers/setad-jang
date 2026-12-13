@@ -43,9 +43,9 @@ drf-spectacular==0.29.0
 et_xmlfile==2.0.0
 flower==2.0.1
 gunicorn==26.2.0
-humanize==4.16.0
+humanize==4.17.0
 idna==3.15
-inflection==0.5.1
+inflection==0.6.1
 jmespath==1.1.0
 jsonschema==4.26.0
 jsonschema-specifications==2025.9.1
@@ -71,7 +71,7 @@ s3transfer==0.19.3
 sentry-sdk==2.48.0
 six==1.17.0
 sqlparse==0.6.0
-tornado==6.6
+tornado==6.6.2
 typing_extensions==4.16.0
 tzdata==2026.2
 tzlocal==5.4.5
