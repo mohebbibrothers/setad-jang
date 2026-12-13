@@ -290,8 +290,10 @@ step "هم‌ترازی مخزن با $REMOTE/$BRANCH"
 cd "$APP_DIR"
 [[ -d .git ]] || die "این پوشه مخزن git نیست: $APP_DIR"
 
+git diff --quiet && git diff --cached --quiet || die "تغییرات محلی ثبت‌نشده وجود دارد؛ استقرار متوقف شد."
 run git fetch --prune --quiet "$REMOTE" "$BRANCH"
 TARGET_COMMIT="$(git rev-parse --quiet --verify "$REMOTE/$BRANCH")"
+git merge-base --is-ancestor HEAD "$TARGET_COMMIT" || die "تاریخچه محلی منشعب شده؛ استقرار متوقف شد."
 CURRENT_COMMIT="$(git rev-parse HEAD)"
 PREV_COMMIT="$CURRENT_COMMIT"
 

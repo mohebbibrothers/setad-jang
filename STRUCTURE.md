@@ -9,7 +9,7 @@
 
 ## اپلیکیشن‌ها
 
-مجموع: **13 اپ** · 89 مدل · 70 مایگریشن · 46 ویو · 276 مسیر
+مجموع: **14 اپ** · 91 مدل · 71 مایگریشن · 46 ویو · 280 مسیر
 
 | اپ | مدل | مایگریشن | ویو | مسیر |
 |---|---:|---:|---:|---:|
@@ -22,6 +22,7 @@
 | `lms` | 18 | 8 | 0 | 54 |
 | `madadkar` | 15 | 10 | 0 | 48 |
 | `notifications` | 4 | 3 | 7 | 7 |
+| `payment_bridge` | 2 | 1 | 0 | 4 |
 | `public_reports` | 3 | 2 | 7 | 7 |
 | `r4j` | 15 | 11 | 0 | 36 |
 | `support_desk` | 19 | 7 | 0 | 54 |
@@ -312,6 +313,21 @@ setad-jang/
 │   ├── services.py  # منطق کسب‌وکار و نوشتن
 │   ├── tasks.py  # تسک‌های Celery
 │   ├── throttles.py  # محدودسازی نرخ
+│   ├── urls.py  # مسیرها
+│   └── views.py  # لایهٔ HTTP
+├── payment_bridge/
+│   ├── management/
+│   ├── migrations/
+│   ├── templates/
+│   ├── __init__.py
+│   ├── admin.py
+│   ├── apps.py
+│   ├── checks.py
+│   ├── models.py  # مدل‌های داده
+│   ├── security.py
+│   ├── services.py  # منطق کسب‌وکار و نوشتن
+│   ├── test_urls.py
+│   ├── tests.py
 │   ├── urls.py  # مسیرها
 │   └── views.py  # لایهٔ HTTP
 ├── public_reports/
