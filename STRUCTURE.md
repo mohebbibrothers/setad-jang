@@ -319,6 +319,7 @@ setad-jang/
 │   ├── management/
 │   ├── migrations/
 │   ├── templates/
+│   ├── tests/
 │   ├── __init__.py
 │   ├── admin.py
 │   ├── apps.py
@@ -327,7 +328,6 @@ setad-jang/
 │   ├── security.py
 │   ├── services.py  # منطق کسب‌وکار و نوشتن
 │   ├── test_urls.py
-│   ├── tests.py
 │   ├── urls.py  # مسیرها
 │   └── views.py  # لایهٔ HTTP
 ├── public_reports/

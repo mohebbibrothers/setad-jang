@@ -14,6 +14,8 @@ from .models import BridgeNonce
 
 
 def signed_endpoint(view):
+    """Verify the request signature, timestamp, key, and persistent one-use nonce."""
+
     @wraps(view)
     def wrapped(request, *args, **kwargs):
         if not getattr(settings, "PAYMENT_BRIDGE_ENABLED", False):

@@ -1,3 +1,5 @@
+"""Read-only operational inspection of bridge payment records."""
+
 from django.contrib import admin
 
 from .models import BridgePayment
@@ -5,6 +7,8 @@ from .models import BridgePayment
 
 @admin.register(BridgePayment)
 class BridgePaymentAdmin(admin.ModelAdmin):
+    """Expose bridge records for incident review without permitting manual financial edits."""
+
     list_display = ("id", "order_id", "amount_rial", "state", "track_id", "created_at")
     list_filter = ("state",)
     search_fields = ("=id", "=order_id", "=track_id", "=ref_id")

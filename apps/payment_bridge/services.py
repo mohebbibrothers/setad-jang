@@ -14,6 +14,7 @@ from .models import BridgePayment
 
 
 def origin():
+    """Return the trusted HTTPS bank callback origin from server configuration."""
     value = settings.PAYMENT_BRIDGE_PUBLIC_ORIGIN.rstrip("/")
     parsed = urlsplit(value)
     if (
@@ -32,6 +33,7 @@ def origin():
 
 def result_url(authority):
     # Destination is deployment configuration, never browser/request input.
+    """Construct a fixed Hamsahm result URL without trusting browser destinations."""
     target = settings.PAYMENT_BRIDGE_RESULT_URL
     parsed = urlsplit(target)
     if (
@@ -48,10 +50,12 @@ def result_url(authority):
 
 
 def provider():
+    """Create the bridge-specific bank adapter without using Madadkar credentials."""
     return ZibalProvider(merchant=settings.PAYMENT_BRIDGE_ZIBAL_MERCHANT, callback_origin=origin())
 
 
 def snapshot(payment):
+    """Serialize the authoritative order state and expose references only after payment."""
     return {
         "authority": str(payment.pk),
         "order_id": str(payment.order_id),
@@ -64,6 +68,7 @@ def snapshot(payment):
 
 
 def launch(authority):
+    """Commit a creating intent before bank I/O and never retry ambiguous creation."""
     with transaction.atomic():
         payment = BridgePayment.objects.select_for_update().get(pk=authority)
         if payment.state == BridgePayment.State.NEW:
@@ -107,6 +112,7 @@ def launch(authority):
 
 
 def reconcile(authority):
+    """Verify a persisted bank session and preserve unknown or already-paid outcomes."""
     with transaction.atomic():
         payment = BridgePayment.objects.select_for_update().get(pk=authority)
         if payment.state == "new" and payment.expires_at <= timezone.now():
@@ -140,3 +146,13 @@ def reconcile(authority):
         # Negative browser callbacks, timeout, 202 and malformed responses do
         # not prove failure. Keep the record queryable for reconciliation.
         return current
+
+
+@transaction.atomic
+def get_or_create_order(order_id, amount):
+    """Persist an idempotent order without contacting the bank or changing its amount."""
+    payment, _created = BridgePayment.objects.get_or_create(
+        order_id=order_id,
+        defaults={"amount_rial": amount, "expires_at": timezone.now() + timedelta(minutes=15)},
+    )
+    return payment

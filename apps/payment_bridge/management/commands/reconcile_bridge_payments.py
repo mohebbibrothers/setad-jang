@@ -11,6 +11,8 @@ from apps.payment_bridge.services import reconcile
 
 
 class Command(BaseCommand):
+    """Run the documented bridge maintenance operation from Django management."""
+
     help = "Reconcile existing Zibal track IDs; never create or automatically retry a charge."
 
     def add_arguments(self, parser):

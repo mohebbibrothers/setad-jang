@@ -1,5 +1,6 @@
+"""Validate HTTP input and delegate financial writes to bridge services."""
+
 import json
-from datetime import timedelta
 from uuid import UUID
 
 from django.conf import settings
@@ -13,12 +14,13 @@ from django.views.decorators.http import require_http_methods
 
 from .models import BridgePayment
 from .security import signed_endpoint
-from .services import launch, reconcile, result_url, snapshot
+from .services import get_or_create_order, launch, reconcile, result_url, snapshot
 
 _INPUT_ERRORS = (TypeError, KeyError, ValueError)
 
 
 def read_json(request):
+    """Read a JSON object while rejecting malformed or non-object request bodies."""
     try:
         body = json.loads(request.body)
         if not isinstance(body, dict):
@@ -32,6 +34,7 @@ def read_json(request):
 @never_cache
 @signed_endpoint
 def create(request):
+    """Validate an authenticated order request and return its idempotent snapshot."""
     body = read_json(request)
     try:
         order_id = UUID(str(body["order_id"]))
@@ -47,13 +50,9 @@ def create(request):
         if existing.amount_rial != amount:
             return JsonResponse({"code": "order_conflict"}, status=409)
         return JsonResponse(snapshot(existing))
-    with transaction.atomic():
-        payment, _created = BridgePayment.objects.get_or_create(
-            order_id=order_id,
-            defaults={"amount_rial": amount, "expires_at": timezone.now() + timedelta(minutes=15)},
-        )
-        if payment.amount_rial != amount:
-            return JsonResponse({"code": "order_conflict"}, status=409)
+    payment = get_or_create_order(order_id, amount)
+    if payment.amount_rial != amount:
+        return JsonResponse({"code": "order_conflict"}, status=409)
     return JsonResponse(snapshot(payment))
 
 
@@ -61,6 +60,7 @@ def create(request):
 @never_cache
 @signed_endpoint
 def status(request):
+    """Reconcile an authenticated authority before reporting its current state."""
     body = read_json(request)
     try:
         authority = UUID(str(body["authority"]))
@@ -75,6 +75,7 @@ def status(request):
 @csrf_protect
 @require_http_methods(["GET", "POST"])
 def start(request, authority):
+    """Require CSRF-protected consent before starting a configured bank session."""
     if not getattr(settings, "PAYMENT_BRIDGE_ENABLED", False):
         raise Http404
     payment = get_object_or_404(BridgePayment, pk=authority)
@@ -110,6 +111,7 @@ def start(request, authority):
 @never_cache
 @require_http_methods(["GET"])
 def callback(request):
+    """Treat callback input as a lookup hint and verify the bank state server-side."""
     if not getattr(settings, "PAYMENT_BRIDGE_ENABLED", False):
         raise Http404
     # success/status/orderId in a public URL are not financial evidence.

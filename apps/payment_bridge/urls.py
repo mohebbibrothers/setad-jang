@@ -1,3 +1,5 @@
+"""Route authenticated bridge requests and browser payment handoff."""
+
 from django.urls import path
 
 from . import views

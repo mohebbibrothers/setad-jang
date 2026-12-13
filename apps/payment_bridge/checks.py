@@ -1,9 +1,12 @@
+"""Fail deployment checks when an enabled bridge is misconfigured."""
+
 from django.conf import settings
 from django.core.checks import Error, register
 
 
 @register()
 def bridge_configuration(app_configs, **kwargs):
+    """Validate deployment origins, signing keys, and merchant only when enabled."""
     if not getattr(settings, "PAYMENT_BRIDGE_ENABLED", False):
         return []
     errors = []

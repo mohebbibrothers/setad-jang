@@ -1,0 +1,1 @@
+"""Payment bridge regression tests."""

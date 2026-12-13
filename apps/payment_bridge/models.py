@@ -6,6 +6,8 @@ from django.db import models
 
 
 class BridgePayment(models.Model):
+    """Store one idempotent Hamsahm order and its monotonic bank verification state."""
+
     class State(models.TextChoices):
         NEW = "new", "آمادهٔ پرداخت"
         CREATING = "creating", "در حال ایجاد درگاه"
@@ -40,6 +42,8 @@ class BridgePayment(models.Model):
 
 class BridgeNonce(models.Model):
     # DB uniqueness, not process-local cache, protects all web workers.
+    """Reject replayed authenticated requests within the accepted timestamp window."""
+
     digest = models.CharField(max_length=64, primary_key=True)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
