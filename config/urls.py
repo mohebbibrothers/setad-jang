@@ -78,6 +78,7 @@ admin_urlpatterns = [
 # ============================================================
 
 api_v1_urlpatterns = [
+    path("api/v1/payment-bridge/", include("apps.payment_bridge.urls")),
     # ── Health check ────────────────────────────────────────
     path(
         "api/v1/health/",

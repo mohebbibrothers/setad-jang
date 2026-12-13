@@ -1,0 +1,79 @@
+openapi: 3.1.0
+info:
+  title: Besat private Hamsahm collection bridge
+  version: 1.0.0
+  description: Disabled by default. See PAYMENT-BRIDGE.md for exact HMAC canonicalization, replay protection and operating limits.
+servers:
+  - url: https://besat.me
+security:
+  - BridgeSignature: []
+paths:
+  /api/v1/payment-bridge/requests/:
+    post:
+      operationId: bridge_create
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/Time'
+        - $ref: '#/components/parameters/Nonce'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [order_id, amount_rial]
+              properties:
+                order_id: {type: string, format: uuid}
+                amount_rial: {type: integer, minimum: 10000, maximum: 4000000000, multipleOf: 10}
+      responses:
+        '200': {$ref: '#/components/responses/Snapshot'}
+        '400': {description: Invalid order or body}
+        '401': {description: Invalid signature or timestamp}
+        '409': {description: Replay nonce or order amount conflict}
+        '503': {description: Bridge disabled}
+  /api/v1/payment-bridge/status/:
+    post:
+      operationId: bridge_status
+      parameters:
+        - $ref: '#/components/parameters/Key'
+        - $ref: '#/components/parameters/Time'
+        - $ref: '#/components/parameters/Nonce'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [authority]
+              properties:
+                authority: {type: string, format: uuid}
+      responses:
+        '200': {$ref: '#/components/responses/Snapshot'}
+        '400': {description: Invalid authority or body}
+        '401': {description: Invalid signature or timestamp}
+        '404': {description: Unknown authority}
+        '409': {description: Replay nonce}
+        '503': {description: Bridge disabled}
+components:
+  securitySchemes:
+    BridgeSignature: {type: apiKey, in: header, name: X-Bridge-Signature, description: HMAC-SHA256 hex over timestamp/newline/nonce/newline/POST/newline/path/newline/SHA256(body).}
+  parameters:
+    Key: {name: X-Bridge-Key, in: header, required: true, schema: {type: string}}
+    Time: {name: X-Bridge-Time, in: header, required: true, schema: {type: string, pattern: '^[0-9]{10}$'}}
+    Nonce: {name: X-Bridge-Nonce, in: header, required: true, schema: {type: string, pattern: '^[a-f0-9]{32}$'}}
+  responses:
+    Snapshot:
+      description: Current authenticated collection state; paid is not bank settlement confirmation.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [authority, order_id, amount_rial, state, ref_id, redirect_url, expires_at]
+            properties:
+              authority: {type: string, format: uuid}
+              order_id: {type: string, format: uuid}
+              amount_rial: {type: integer}
+              state: {type: string, enum: [new, creating, pending, unknown, paid, failed, expired]}
+              ref_id: {type: string}
+              redirect_url: {type: string, format: uri}
+              expires_at: {type: string, format: date-time}

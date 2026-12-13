@@ -13,6 +13,7 @@ Base Django settings for Setad Jang project.
 - تنظیمات Docker-compatible هستند — هم با Docker هم بدون آن کار می‌کنند.
 """
 
+import json
 from datetime import timedelta
 from pathlib import Path
 
@@ -76,7 +77,9 @@ LOCAL_APPS = [
     "apps.command_center.apps.CommandCenterConfig",
 ]
 
-INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
+INSTALLED_APPS = (
+    DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS + ["apps.payment_bridge.apps.PaymentBridgeConfig"]
+)
 
 # ============================================================================
 # Middleware
@@ -1361,4 +1364,14 @@ bootstrap_observability(
     sentry_profiles_sample_rate=SENTRY_PROFILES_SAMPLE_RATE,
     otel_enabled=OTEL_ENABLED,
     otel_service_name=OTEL_SERVICE_NAME,
+)
+
+# External Hamsahm collection bridge; disabled until acceptance and secrets setup.
+PAYMENT_BRIDGE_ENABLED = config("PAYMENT_BRIDGE_ENABLED", default=False, cast=bool)
+PAYMENT_BRIDGE_ACCEPT_NEW = config("PAYMENT_BRIDGE_ACCEPT_NEW", default=True, cast=bool)
+PAYMENT_BRIDGE_KEYS = json.loads(config("PAYMENT_BRIDGE_KEYS_JSON", default="{}"))
+PAYMENT_BRIDGE_ZIBAL_MERCHANT = config("PAYMENT_BRIDGE_ZIBAL_MERCHANT", default="")
+PAYMENT_BRIDGE_PUBLIC_ORIGIN = config("PAYMENT_BRIDGE_PUBLIC_ORIGIN", default="https://besat.me")
+PAYMENT_BRIDGE_RESULT_URL = config(
+    "PAYMENT_BRIDGE_RESULT_URL", default="https://alavi-fars.ir/payment/result"
 )
