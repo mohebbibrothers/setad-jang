@@ -12,11 +12,19 @@ from django.test import Client, TestCase, override_settings
 from django.utils import timezone
 
 from apps.madadkar.payment_providers.base import PaymentRequestResult, PaymentVerifyResult
+from apps.payment_bridge.models import BridgeNonce, BridgePayment
+from apps.payment_bridge.services import launch, reconcile
 
-from .models import BridgeNonce, BridgePayment
-from .services import launch, reconcile
 
-
+@override_settings(
+    PAYMENT_BRIDGE_ENABLED=True,
+    PAYMENT_BRIDGE_ACCEPT_NEW=True,
+    PAYMENT_BRIDGE_KEYS={"test-v1": "only-for-tests-" + "k" * 32},
+    PAYMENT_BRIDGE_ZIBAL_MERCHANT="zibal",
+    PAYMENT_BRIDGE_PUBLIC_ORIGIN="https://besat.me",
+    PAYMENT_BRIDGE_RESULT_URL="https://alavi-fars.ir/payment/result",
+    ROOT_URLCONF="apps.payment_bridge.test_urls",
+)
 class BridgeTests(TestCase):
     def signed(self, endpoint, payload, *, nonce=None, stamp=None, tamper=False):
         path = f"/api/v1/payment-bridge/{endpoint}/"
